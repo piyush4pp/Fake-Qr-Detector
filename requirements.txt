@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+python-multipart
+opencv-python-headless
+pillow
+numpy
+qrcode
+requests
+tldextract
+python-whois
+scikit-learn
+pandas
+joblib

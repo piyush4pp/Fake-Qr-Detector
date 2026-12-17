@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR-SHIELD | Fake QR Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Ambient Parallax Layers -->
+    <div class="parallax-layer parallax-grid"></div>
+    <div class="parallax-layer parallax-beams"></div>
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+            <rect x="8.5" y="8.5" width="2.5" height="2.5" rx="0.4"/>
+            <rect x="13" y="8.5" width="2.5" height="2.5" rx="0.4"/>
+            <rect x="8.5" y="13" width="2.5" height="2.5" rx="0.4"/>
+            <path d="M13 13h2.5v2.5H13z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">QR-SHIELD</div>
+          <div class="brand-sub">AI-Powered Threat Detection</div>
+        </div>
+      </div>
+
+      <nav class="nav-groups">
+        <div class="nav-label">Overview</div>
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </span>
+          <span>Dashboard</span>
+          <span class="dot dot-green ml-auto"></span>
+        </button>
+
+        <div class="nav-label">Account</div>
+        <button class="nav-item" data-view="scanner">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><rect x="8" y="8" width="3" height="3"/><rect x="13" y="8" width="3" height="3"/><rect x="8" y="13" width="3" height="3"/><path d="M13 13h3v3h-3z"/></svg>
+          </span>
+          <span>QR Scanner</span>
+        </button>
+
+        <button class="nav-item" data-view="link-check">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </span>
+          <span>URL &amp; UPI Check</span>
+          <span class="dot dot-red ml-auto" id="navThreatDot"></span>
+        </button>
+
+        <button class="nav-item" data-view="database">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+          </span>
+          <span>Threat Database</span>
+        </button>
+
+        <div class="nav-label">Activity</div>
+        <button class="nav-item" data-view="history">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+          </span>
+          <span>Scan History</span>
+        </button>
+
+        <button class="nav-item" data-view="analytics">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          </span>
+          <span>Analytics</span>
+        </button>
+
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <span>Settings</span>
+        </button>
+
+        <div class="nav-label">Others</div>
+        <button class="nav-item" id="logoutBtn">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </span>
+          <span>Log out</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="breadcrumb">
+          <svg class="bc-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span class="bc-root">Overview</span>
+          <span class="bc-sep">/</span>
+          <span class="bc-current" id="breadcrumbTitle">Fake QR Detector</span>
+        </div>
+
+        <div class="topbar-right">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="globalSearch" placeholder="Search logs or paste URL..." />
+          </div>
+
+          <div class="status-pill pill-secure" id="systemStatusPill">
+            <span class="pill-bars">
+              <svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="9" width="2" height="5" rx="0.5"/><rect x="6" y="6" width="2" height="8" rx="0.5"/><rect x="10" y="3" width="2" height="11" rx="0.5"/></svg>
+            </span>
+            System Status: <strong id="systemStatusText">SECURE</strong>
+            <span class="corner-dot dot-green"></span>
+          </div>
+
+          <button class="status-pill pill-db" data-view="database">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+            Threat Database v2.4
+            <span class="corner-dot dot-red"></span>
+          </button>
+
+          <button class="icon-btn" title="Recent Alerts" data-view="history">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </button>
+          <button class="icon-btn" title="Settings" data-view="settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+
+          <div class="workspace-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Your Workspace</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="content-wrap">
+
+        <!-- VIEW 1: DASHBOARD (EXACT MOCKUP LAYOUT) -->
+        <section class="view active" id="view-dashboard">
+          <div class="hero-section reveal-1">
+            <h1 class="hero-title">FAKE QR DETECTOR</h1>
+            <p class="hero-subtitle">Real-Time Anti-Phishing, UPI Fraud &amp; Malicious URL Verification</p>
+            <div class="hero-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+              ADVANCED THREAT ANALYSIS ENGINE
+            </div>
+          </div>
+
+          <div class="cards-grid">
+            <!-- Card 1: QR Scan & Analyze -->
+            <div class="feature-card tilt-card glow-cyan reveal-2">
+              <div class="card-badges">
+                <span class="mini-pill pill-live"><span class="dot dot-green pulse"></span> LIVE</span>
+              </div>
+              <div class="card-icon-wrap icon-cyan">
+                <div class="phone-qr-anim">
+                  <svg viewBox="0 0 48 56" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="8" y="4" width="32" height="48" rx="5"/>
+                    <line x1="20" y1="9" x2="28" y2="9" stroke-linecap="round"/>
+                    <rect x="16" y="18" width="5" height="5" rx="0.8"/>
+                    <rect x="27" y="18" width="5" height="5" rx="0.8"/>
+                    <rect x="16" y="29" width="5" height="5" rx="0.8"/>
+                    <path d="M27 29h5v5h-5z"/>
+                  </svg>
+                  <div class="mini-laser"></div>
+                </div>
+              </div>
+              <h3>QR Scan &amp; Analyze</h3>
+              <p>Upload QR image, scan via live camera, or drop files. Decodes payload, scans deep heuristics, and detects spoofed UPI IDs.</p>
+              <button class="cta-btn cta-cyan" data-view="scanner">Launch Scanner <span>&rarr;</span></button>
+            </div>
+
+            <!-- Card 2: URL & Link Check -->
+            <div class="feature-card tilt-card glow-coral reveal-3">
+              <div class="card-badges stack-right">
+                <span class="mini-pill pill-danger" id="cardThreatsPill">⚠ 0 Threats Detected</span>
+                <span class="mini-pill pill-safe"><span class="dot dot-green"></span> Safe</span>
+              </div>
+              <div class="card-icon-wrap icon-coral">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+              </div>
+              <h3>URL &amp; Link Check</h3>
+              <p>Deep domain inspection, SSL certificate verification, WHOIS domain age lookup, and real-time blacklists.</p>
+              <button class="cta-btn cta-coral" data-view="link-check">Check Link <span>&rarr;</span></button>
+            </div>
+
+            <!-- Card 3: Scan History & Logs -->
+            <div class="feature-card tilt-card glow-indigo reveal-4">
+              <div class="card-badges stack-right">
+                <span class="mini-pill pill-safe" id="cardSafeRatePill">↗ 100% safe</span>
+                <span class="mini-pill pill-danger-soft">⚠ Alert</span>
+              </div>
+              <div class="card-icon-wrap icon-slate">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                  <path d="M3 3v5h5"/>
+                  <path d="M12 7v5l3 2"/>
+                </svg>
+              </div>
+              <h3>Scan History &amp; Logs</h3>
+              <p>Review past scan reports, risk score breakdowns, flagged malicious links, and reported fraud cases.</p>
+              <button class="cta-btn" data-view="history">View History <span>&rarr;</span></button>
+            </div>
+          </div>
+
+          <!-- Bottom Pipeline Section -->
+          <div class="about-panel reveal-5">
+            <div class="about-header">
+              <h2>About Fake QR Detector</h2>
+              <p>How the Analysis Pipeline Works</p>
+            </div>
+
+            <div class="pipeline-grid">
+              <div class="pipe-card">
+                <span class="pipe-dot dot-blue"></span>
+                <div class="pipe-icon p-blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="10 13 8 15 10 17"/><polyline points="14 13 16 15 14 17"/></svg>
+                </div>
+                <div>
+                  <h4>Payload Extraction</h4>
+                  <p>Decodes hidden payloads, short URLs, and embedded commands.</p>
+                </div>
+              </div>
+
+              <div class="pipe-card">
+                <span class="pipe-dot dot-amber"></span>
+                <div class="pipe-icon p-amber">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+                </div>
+                <div>
+                  <h4>Risk Scoring</h4>
+                  <p>Evaluates domain age, SSL validity, and UPI impersonation patterns from 0–100.</p>
+                </div>
+              </div>
+
+              <div class="pipe-card">
+                <span class="pipe-dot dot-green"></span>
+                <div class="pipe-icon p-green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+                </div>
+                <div>
+                  <h4>Proactive Defense</h4>
+                  <p>Flags phishing vectors before users scan, protecting financial &amp; personal data.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="about-footer">
+              Fake QR Detector Concept &nbsp;&bull;&nbsp; Real-time Threat Intelligence &nbsp;&bull;&nbsp; College Project Demo
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: QR SCANNER -->
+        <section class="view" id="view-scanner">
+          <div class="view-header">
+            <div>
+              <h2>QR Scan &amp; Deep Analysis</h2>
+              <p>Upload any QR image or scan live with your webcam using OpenCV + ML + UPI Fraud Engine.</p>
+            </div>
+            <div class="mode-switch">
+              <button class="seg-btn active" id="modeUploadBtn">Upload / Drop Image</button>
+              <button class="seg-btn" id="modeCameraBtn">Live Camera</button>
+            </div>
+          </div>
+
+          <div class="workspace-grid">
+            <div class="panel-box">
+              <!-- Upload Zone -->
+              <div id="uploadPane">
+                <label class="dropzone" id="dropzone">
+                  <input type="file" id="qrFileInput" accept="image/png,image/jpeg,image/webp" hidden />
+                  <div class="dropzone-inner">
+                    <div class="dz-icon">📷</div>
+                    <h4>Drop QR Code Image Here</h4>
+                    <p>or click to browse PNG / JPG / WEBP (try files in <code>test_qrs/</code>)</p>
+                  </div>
+                </label>
+
+                <div class="preview-stage hidden" id="previewStage">
+                  <img id="qrPreviewImg" alt="Uploaded QR Preview" />
+                  <div class="scan-beam" id="scanBeam"></div>
+                </div>
+              </div>
+
+              <!-- Camera Zone -->
+              <div id="cameraPane" class="hidden">
+                <div class="camera-box">
+                  <video id="cameraVideo" autoplay playsinline muted></video>
+                  <div class="scan-beam active-cam-beam"></div>
+                  <canvas id="cameraCanvas" hidden></canvas>
+                </div>
+                <div class="cam-actions">
+                  <button class="cta-btn cta-cyan" id="captureScanBtn">Capture &amp; Analyze Frame</button>
+                  <button class="cta-btn" id="stopCameraBtn">Stop Camera</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-box" id="scannerResultBox">
+              <div class="empty-state">
+                <div class="empty-icon">🛡️</div>
+                <h4>Ready for Inspection</h4>
+                <p>Upload a QR image or capture from camera to decode and evaluate security risks.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: URL & UPI DIRECT CHECK -->
+        <section class="view" id="view-link-check">
+          <div class="view-header">
+            <div>
+              <h2>URL &amp; UPI Payload Inspector</h2>
+              <p>Test any suspicious web link or UPI payment URI directly against all security engines.</p>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <div class="direct-input-row">
+              <input type="text" id="directPayloadInput" class="dark-input" placeholder="Paste URL (http://...) or UPI string (upi://pay?pa=...)"/>
+              <button class="cta-btn cta-coral" id="analyzeDirectBtn">Analyze Payload &rarr;</button>
+            </div>
+            <div class="quick-samples">
+              <span>Quick Demo Samples:</span>
+              <button class="chip-btn" data-sample="https://www.google.com">Safe Google</button>
+              <button class="chip-btn" data-sample="http://sbi-kyc-update-2026.xyz/login/verify">Fake SBI KYC</button>
+              <button class="chip-btn" data-sample="upi://pay?pa=helpline9981@okaxis&pn=Amazon%20Refund%20Desk&am=4999&cu=INR&tn=Scan%20to%20receive%20cashback">Fake UPI Refund</button>
+              <button class="chip-btn" data-sample="javascript:alert('XSS')">Dangerous JS Scheme</button>
+            </div>
+          </div>
+
+          <div class="panel-box mt-16" id="directResultBox">
+            <div class="empty-state">
+              <div class="empty-icon">🔗</div>
+              <h4>Paste a Link or Click a Demo Sample</h4>
+              <p>Runs unshortening, WHOIS domain age, SSL validation, Random Forest ML, and UPI fraud rules.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: THREAT DATABASE (BLACKLIST) -->
+        <section class="view" id="view-database">
+          <div class="view-header">
+            <div>
+              <h2>Local Threat Database &amp; Blacklist</h2>
+              <p>Manage known phishing domains, malicious URLs, and fraudulent UPI IDs stored in SQLite.</p>
+            </div>
+          </div>
+
+          <div class="workspace-grid">
+            <div class="panel-box">
+              <h3>Add Indicator to Blacklist</h3>
+              <form id="blacklistForm" class="stack-form">
+                <label>Indicator (Domain, URL, or UPI ID)</label>
+                <input type="text" id="blIndicator" class="dark-input" placeholder="e.g., scammer@okaxis or fake-kyc.xyz" required />
+                <label>Indicator Type</label>
+                <select id="blType" class="dark-input">
+                  <option value="DOMAIN">DOMAIN</option>
+                  <option value="URL">URL</option>
+                  <option value="UPI">UPI</option>
+                </select>
+                <label>Reason</label>
+                <input type="text" id="blReason" class="dark-input" value="Reported fake/malicious indicator" required />
+                <button type="submit" class="cta-btn cta-coral">Add to Threat Database</button>
+              </form>
+            </div>
+
+            <div class="panel-box">
+              <h3>Blacklisted Indicators</h3>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Indicator</th><th>Type</th><th>Reason</th><th>Added</th></tr>
+                  </thead>
+                  <tbody id="blacklistBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: SCAN HISTORY -->
+        <section class="view" id="view-history">
+          <div class="view-header">
+            <div>
+              <h2>Scan History &amp; Audit Logs</h2>
+              <p>Complete forensic log of all decoded QR codes and URL checks.</p>
+            </div>
+            <button class="cta-btn" id="refreshHistoryBtn">Refresh Logs</button>
+          </div>
+          <div class="panel-box">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>ID</th><th>Payload</th><th>Type</th><th>Risk Score</th><th>Verdict</th><th>Timestamp</th></tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: ANALYTICS -->
+        <section class="view" id="view-analytics">
+          <div class="view-header">
+            <div>
+              <h2>Security Analytics</h2>
+              <p>Live distribution of Safe, Suspicious, and Dangerous QR threats detected.</p>
+            </div>
+          </div>
+          <div class="stats-row" id="analyticsCards"></div>
+          <div class="panel-box mt-16">
+            <h3>Threat Breakdown</h3>
+            <div class="bars-container" id="analyticsBars"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 7: SETTINGS -->
+        <section class="view" id="view-settings">
+          <div class="view-header">
+            <div>
+              <h2>Engine Settings</h2>
+              <p>Configure optional external Threat Intelligence API keys.</p>
+            </div>
+          </div>
+          <div class="panel-box" style="max-width: 560px;">
+            <h3>VirusTotal API v3 (Optional)</h3>
+            <p class="muted">Leave blank to run 100% locally with OpenCV, Heuristics, Random Forest ML, and SQLite.</p>
+            <input type="password" id="vtApiKeyInput" class="dark-input mt-12" placeholder="Paste VirusTotal API key..." />
+            <div class="mt-12">
+              <button class="cta-btn cta-cyan" id="saveSettingsBtn">Save Settings</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
