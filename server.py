@@ -50,29 +50,33 @@ def api_scan_image(
     file: UploadFile = File(...),
     vt_api_key: Optional[str] = Form(None),
 ):
-    img_bytes = file.file.read()
-    if not img_bytes:
-        raise HTTPException(status_code=400, detail="Empty image uploaded.")
+    try:
+        img_bytes = file.file.read()
+        if not img_bytes:
+            return {"success": False, "error": "Empty image uploaded."}
 
-    result = analyze_qr_image(
-        image_input=img_bytes,
-        vt_api_key=(vt_api_key or "").strip() or None,
-        save_history=True,
-    )
-    return result
+        return analyze_qr_image(
+            image_input=img_bytes,
+            vt_api_key=(vt_api_key or "").strip() or None,
+            save_history=True,
+        )
+    except Exception as e:
+        return {"success": False, "error": f"Server analysis error: {str(e)}"}
 
 
 @app.post("/api/check-payload")
 def api_check_payload(body: PayloadRequest):
-    if not body.payload or not body.payload.strip():
-        raise HTTPException(status_code=400, detail="Payload cannot be empty.")
+    try:
+        if not body.payload or not body.payload.strip():
+            return {"success": False, "error": "Payload cannot be empty."}
 
-    result = evaluate_payload(
-        raw_payload=body.payload.strip(),
-        vt_api_key=(body.vt_api_key or "").strip() or None,
-        save_history=True,
-    )
-    return result
+        return evaluate_payload(
+            raw_payload=body.payload.strip(),
+            vt_api_key=(body.vt_api_key or "").strip() or None,
+            save_history=True,
+        )
+    except Exception as e:
+        return {"success": False, "error": f"Server analysis error: {str(e)}"}
 
 
 @app.get("/api/dashboard-stats")

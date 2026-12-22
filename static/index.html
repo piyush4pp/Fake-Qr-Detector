@@ -7,11 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
-    <!-- Ambient Parallax Layers -->
     <div class="parallax-layer parallax-grid"></div>
     <div class="parallax-layer parallax-beams"></div>
 
@@ -112,7 +111,7 @@
         <div class="topbar-right">
           <div class="search-box">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="globalSearch" placeholder="Search logs or paste URL..." />
+            <input type="text" id="globalSearch" placeholder="Paste URL &amp; hit Enter..." />
           </div>
 
           <div class="status-pill pill-secure" id="systemStatusPill">
@@ -146,7 +145,7 @@
       <!-- Views Container -->
       <main class="content-wrap">
 
-        <!-- VIEW 1: DASHBOARD (EXACT MOCKUP LAYOUT) -->
+        <!-- VIEW 1: DASHBOARD -->
         <section class="view active" id="view-dashboard">
           <div class="hero-section reveal-1">
             <h1 class="hero-title">FAKE QR DETECTOR</h1>
@@ -158,7 +157,6 @@
           </div>
 
           <div class="cards-grid">
-            <!-- Card 1: QR Scan & Analyze -->
             <div class="feature-card tilt-card glow-cyan reveal-2">
               <div class="card-badges">
                 <span class="mini-pill pill-live"><span class="dot dot-green pulse"></span> LIVE</span>
@@ -181,7 +179,6 @@
               <button class="cta-btn cta-cyan" data-view="scanner">Launch Scanner <span>&rarr;</span></button>
             </div>
 
-            <!-- Card 2: URL & Link Check -->
             <div class="feature-card tilt-card glow-coral reveal-3">
               <div class="card-badges stack-right">
                 <span class="mini-pill pill-danger" id="cardThreatsPill">⚠ 0 Threats Detected</span>
@@ -198,7 +195,6 @@
               <button class="cta-btn cta-coral" data-view="link-check">Check Link <span>&rarr;</span></button>
             </div>
 
-            <!-- Card 3: Scan History & Logs -->
             <div class="feature-card tilt-card glow-indigo reveal-4">
               <div class="card-badges stack-right">
                 <span class="mini-pill pill-safe" id="cardSafeRatePill">↗ 100% safe</span>
@@ -217,7 +213,6 @@
             </div>
           </div>
 
-          <!-- Bottom Pipeline Section -->
           <div class="about-panel reveal-5">
             <div class="about-header">
               <h2>About Fake QR Detector</h2>
@@ -260,7 +255,7 @@
             </div>
 
             <div class="about-footer">
-              Fake QR Detector Concept &nbsp;&bull;&nbsp; Real-time Threat Intelligence &nbsp;&bull;&nbsp; Built by : PP and team
+              Fake QR Detector Concept &nbsp;&bull;&nbsp; Real-time Threat Intelligence &nbsp;&bull;&nbsp; PP & Team
             </div>
           </div>
         </section>
@@ -301,11 +296,12 @@
               <div id="cameraPane" class="hidden">
                 <div class="camera-box">
                   <video id="cameraVideo" autoplay playsinline muted></video>
-                  <div class="scan-beam active-cam-beam"></div>
-                  <canvas id="cameraCanvas" hidden></canvas>
+                  <canvas id="cameraCanvas" class="hidden"></canvas>
+                  <div class="scan-beam active-cam-beam" id="camScanBeam"></div>
                 </div>
                 <div class="cam-actions">
-                  <button class="cta-btn cta-cyan" id="captureScanBtn">Capture &amp; Analyze Frame</button>
+                  <button class="cta-btn cta-cyan" id="captureScanBtn">Capture &amp; Freeze Frame</button>
+                  <button class="cta-btn hidden" id="resumeCameraBtn">Resume Camera</button>
                   <button class="cta-btn" id="stopCameraBtn">Stop Camera</button>
                 </div>
               </div>
@@ -332,7 +328,7 @@
 
           <div class="panel-box">
             <div class="direct-input-row">
-              <input type="text" id="directPayloadInput" class="dark-input" placeholder="Paste URL (http://...) or UPI string (upi://pay?pa=...)"/>
+              <input type="text" id="directPayloadInput" class="dark-input" placeholder="Paste URL (https://...) or UPI string (upi://pay?pa=...)" />
               <button class="cta-btn cta-coral" id="analyzeDirectBtn">Analyze Payload &rarr;</button>
             </div>
             <div class="quick-samples">
@@ -453,6 +449,6 @@
   </div>
 
   <div class="toast" id="toast"></div>
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=3"></script>
 </body>
 </html>

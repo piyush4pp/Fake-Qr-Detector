@@ -1,9 +1,7 @@
 const appShell = document.getElementById("appShell");
 const toastEl = document.getElementById("toast");
 
-// ------------------------------------------------------------------
 // 1. Smooth Mouse Parallax & 3D Card Tilt
-// ------------------------------------------------------------------
 let targetX = 0, targetY = 0, curX = 0, curY = 0;
 
 appShell.addEventListener("mousemove", (e) => {
@@ -37,9 +35,7 @@ document.querySelectorAll(".tilt-card").forEach((card) => {
   });
 });
 
-// ------------------------------------------------------------------
 // 2. Navigation & View Switching
-// ------------------------------------------------------------------
 const VIEW_TITLES = {
   dashboard: "Fake QR Detector",
   scanner: "QR Scanner",
@@ -78,9 +74,7 @@ function showToast(msg) {
   setTimeout(() => toastEl.classList.remove("show"), 2800);
 }
 
-// ------------------------------------------------------------------
 // 3. Dashboard Stats & Topbar Sync
-// ------------------------------------------------------------------
 async function refreshDashboardStats() {
   try {
     const res = await fetch("/api/dashboard-stats");
@@ -105,9 +99,7 @@ async function refreshDashboardStats() {
   }
 }
 
-// ------------------------------------------------------------------
-// 4. Shared Security Report Renderer
-// ------------------------------------------------------------------
+// 4. Shared Security Report Renderer + Loading Helper
 function getVtKey() {
   return localStorage.getItem("qr_shield_vt_key") || "";
 }
@@ -119,15 +111,25 @@ function escapeHtml(str) {
     .replace(/>/g, "&gt;");
 }
 
+function showLoading(containerId, message = "Running Heuristics, SSL, WHOIS & ML Engine...") {
+  document.getElementById(containerId).innerHTML = `
+    <div class="loader-wrap">
+      <div class="loader-spinner"></div>
+      <h4>Analyzing...</h4>
+      <p class="muted">${escapeHtml(message)}</p>
+    </div>
+  `;
+}
+
 function renderReport(containerId, res) {
   const box = document.getElementById(containerId);
   if (!res || !res.success) {
     box.innerHTML = `
       <div class="verdict-banner v-DECODE_FAILED">
-        <strong>Could Not Analyze QR</strong>
+        <strong>Could Not Analyze QR / Payload</strong>
         <span>ERROR</span>
       </div>
-      <p class="muted">${escapeHtml(res?.error || "No QR code detected. Try a clearer image.")}</p>
+      <p class="muted">${escapeHtml(res?.error || "No QR code detected. Hold the QR steady or try a clearer image.")}</p>
     `;
     return;
   }
@@ -176,7 +178,8 @@ function renderReport(containerId, res) {
     </div>
   `;
 
-  document.getElementById(`${containerId}-reportBtn`).addEventListener("click", async () => {
+  const reportBtn = document.getElementById(`${containerId}-reportBtn`);
+  reportBtn.addEventListener("click", async () => {
     let indicator = res.payload;
     let indicatorType = res.payload_type;
     if (res.payload_type === "URL" && res.details?.heuristics) {
@@ -193,14 +196,14 @@ function renderReport(containerId, res) {
       body: JSON.stringify({ indicator, indicator_type: indicatorType, reason: "Flagged by user in QR-SHIELD" }),
     });
     const out = await r.json();
+    reportBtn.textContent = "✅ Added to Blacklist";
+    reportBtn.disabled = true;
     showToast(out.added ? `Blacklisted: ${indicator}` : `${indicator} is already blacklisted.`);
     refreshDashboardStats();
   });
 }
 
-// ------------------------------------------------------------------
-// 5. QR Scanner (Upload + Live Webcam)
-// ------------------------------------------------------------------
+// 5. QR Scanner (Upload + Live Camera with Freeze Frame)
 const modeUploadBtn = document.getElementById("modeUploadBtn");
 const modeCameraBtn = document.getElementById("modeCameraBtn");
 const uploadPane = document.getElementById("uploadPane");
@@ -210,6 +213,12 @@ const fileInput = document.getElementById("qrFileInput");
 const previewStage = document.getElementById("previewStage");
 const previewImg = document.getElementById("qrPreviewImg");
 const scanBeam = document.getElementById("scanBeam");
+
+const cameraVideo = document.getElementById("cameraVideo");
+const cameraCanvas = document.getElementById("cameraCanvas");
+const camScanBeam = document.getElementById("camScanBeam");
+const captureScanBtn = document.getElementById("captureScanBtn");
+const resumeCameraBtn = document.getElementById("resumeCameraBtn");
 
 let cameraStream = null;
 
@@ -231,11 +240,24 @@ modeCameraBtn.addEventListener("click", async () => {
 
 async function startCamera() {
   try {
-    cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-    document.getElementById("cameraVideo").srcObject = cameraStream;
+    stopCamera();
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
+    });
+    cameraVideo.srcObject = cameraStream;
+    await cameraVideo.play();
+    unfreezeCameraUI();
   } catch (err) {
     showToast("Camera permission denied or no webcam found.");
   }
+}
+
+function unfreezeCameraUI() {
+  cameraVideo.classList.remove("hidden");
+  cameraCanvas.classList.add("hidden");
+  camScanBeam.classList.add("active-cam-beam");
+  captureScanBtn.classList.remove("hidden");
+  resumeCameraBtn.classList.add("hidden");
 }
 
 function stopCamera() {
@@ -243,18 +265,51 @@ function stopCamera() {
     cameraStream.getTracks().forEach((t) => t.stop());
     cameraStream = null;
   }
+  cameraVideo.srcObject = null;
 }
 
-document.getElementById("stopCameraBtn").addEventListener("click", stopCamera);
+document.getElementById("stopCameraBtn").addEventListener("click", () => {
+  stopCamera();
+  unfreezeCameraUI();
+  showToast("Camera stopped.");
+});
 
-document.getElementById("captureScanBtn").addEventListener("click", () => {
-  const video = document.getElementById("cameraVideo");
-  if (!video.videoWidth) return showToast("Camera not ready yet.");
-  const canvas = document.getElementById("cameraCanvas");
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  canvas.getContext("2d").drawImage(video, 0, 0);
-  canvas.toBlob((blob) => scanImageBlob(blob, "camera_frame.png"), "image/png");
+resumeCameraBtn.addEventListener("click", async () => {
+  if (!cameraStream) {
+    await startCamera();
+  } else {
+    cameraVideo.play();
+    unfreezeCameraUI();
+  }
+});
+
+captureScanBtn.addEventListener("click", () => {
+  if (!cameraStream || cameraVideo.readyState < 2 || !cameraVideo.videoWidth) {
+    return showToast("Camera is not ready yet. Wait a second and try again.");
+  }
+
+  // Draw current frame onto canvas and freeze the display
+  cameraCanvas.width = cameraVideo.videoWidth;
+  cameraCanvas.height = cameraVideo.videoHeight;
+  const ctx = cameraCanvas.getContext("2d");
+  ctx.drawImage(cameraVideo, 0, 0, cameraCanvas.width, cameraCanvas.height);
+
+  cameraVideo.pause();
+  cameraVideo.classList.add("hidden");
+  cameraCanvas.classList.remove("hidden");
+  camScanBeam.classList.remove("active-cam-beam");
+  captureScanBtn.classList.add("hidden");
+  resumeCameraBtn.classList.remove("hidden");
+
+  cameraCanvas.toBlob(
+    (blob) => {
+      if (!blob) {
+        return showToast("Failed to capture image frame.");
+      }
+      scanImageBlob(blob, "camera_frame.png");
+    },
+    "image/png"
+  );
 });
 
 dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
@@ -276,44 +331,61 @@ function handleQrFile(file) {
 
 async function scanImageBlob(blob, filename) {
   scanBeam.classList.add("scanning");
+  showLoading("scannerResultBox", "Decoding QR code & scanning destination...");
+
   const form = new FormData();
   form.append("file", blob, filename);
   if (getVtKey()) form.append("vt_api_key", getVtKey());
 
   try {
     const res = await fetch("/api/scan-image", { method: "POST", body: form });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     renderReport("scannerResultBox", data);
     refreshDashboardStats();
   } catch (err) {
-    showToast("Error communicating with Python backend.");
+    renderReport("scannerResultBox", { success: false, error: `Backend request failed: ${err.message}` });
   } finally {
     scanBeam.classList.remove("scanning");
   }
 }
 
-// ------------------------------------------------------------------
 // 6. Direct Link / UPI Check & Topbar Search Shortcut
-// ------------------------------------------------------------------
+const directPayloadInput = document.getElementById("directPayloadInput");
+
 async function runDirectCheck(payload) {
   if (!payload) return showToast("Enter a URL or UPI string.");
-  const res = await fetch("/api/check-payload", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ payload, vt_api_key: getVtKey() || null }),
-  });
-  const data = await res.json();
-  renderReport("directResultBox", data);
-  refreshDashboardStats();
+  showLoading("directResultBox", `Inspecting: ${payload}`);
+
+  try {
+    const res = await fetch("/api/check-payload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ payload, vt_api_key: getVtKey() || null }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    renderReport("directResultBox", data);
+    refreshDashboardStats();
+  } catch (err) {
+    renderReport("directResultBox", { success: false, error: `Analysis failed: ${err.message}` });
+  }
 }
 
 document.getElementById("analyzeDirectBtn").addEventListener("click", () => {
-  runDirectCheck(document.getElementById("directPayloadInput").value.trim());
+  runDirectCheck(directPayloadInput.value.trim());
+});
+
+directPayloadInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    runDirectCheck(directPayloadInput.value.trim());
+  }
 });
 
 document.querySelectorAll(".chip-btn[data-sample]").forEach((btn) => {
   btn.addEventListener("click", () => {
-    document.getElementById("directPayloadInput").value = btn.dataset.sample;
+    directPayloadInput.value = btn.dataset.sample;
     runDirectCheck(btn.dataset.sample);
   });
 });
@@ -321,14 +393,12 @@ document.querySelectorAll(".chip-btn[data-sample]").forEach((btn) => {
 document.getElementById("globalSearch").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && e.target.value.trim()) {
     switchView("link-check");
-    document.getElementById("directPayloadInput").value = e.target.value.trim();
+    directPayloadInput.value = e.target.value.trim();
     runDirectCheck(e.target.value.trim());
   }
 });
 
-// ------------------------------------------------------------------
 // 7. History, Blacklist, Analytics & Settings
-// ------------------------------------------------------------------
 async function loadHistory() {
   const res = await fetch("/api/history?limit=100");
   const data = await res.json();
@@ -410,7 +480,6 @@ async function loadAnalytics() {
   }).join("");
 }
 
-// Settings & Logout
 document.getElementById("vtApiKeyInput").value = getVtKey();
 document.getElementById("saveSettingsBtn").addEventListener("click", () => {
   localStorage.setItem("qr_shield_vt_key", document.getElementById("vtApiKeyInput").value.trim());
@@ -422,5 +491,4 @@ document.getElementById("logoutBtn").addEventListener("click", () => {
   showToast("Workspace session reset.");
 });
 
-// Init on page load
 refreshDashboardStats();
